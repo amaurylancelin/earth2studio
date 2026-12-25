@@ -22,6 +22,17 @@ from .energy_score import energy_score
 from .fss import fss
 from .lsd import log_spectral_distance
 from .moments import mean, std, variance  # noqa
+from .physics import (  # noqa: F401
+    balance_rmse,
+    energy_integrand,
+    ensemble_error,
+    hydrostatic_column,
+    paired_difference,
+    pressure_integral,
+    spatial_mean,
+    spherical_spectrum,
+    zonal_wind_max,
+)
 from .rank import rank_histogram  # noqa
 from .rmse import mae, rmse, skill_spread, spread_skill_ratio  # noqa
-from .weights import lat_weight  # noqa
+from .weights import cell_area, lat_weight  # noqa

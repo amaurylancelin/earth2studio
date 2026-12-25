@@ -533,6 +533,7 @@ nav:
     - Knowledge Base:
       - userguide/notes/index.md
       - Surface Pressure: userguide/notes/surface_pressure.md
+      - Physical consistency: userguide/notes/physical_consistency.md
   - Developer Guide:
     - userguide/developer/index.md
     - Overview: userguide/developer/overview.md

@@ -4,6 +4,8 @@ Statistics summarize a field, such as its mean or variance. Metrics compare a
 prediction with observations, such as root-mean-square error (RMSE) or continuous
 ranked probability score (CRPS). Browse the
 [statistics API](../../modules/statistics.md) for available operations.
+Budgets, balance, and spectra of one atmospheric state are described in
+[Physical consistency](../notes/physical_consistency.md).
 
 ## Interface
 

@@ -21,6 +21,8 @@ import torch
 
 T = TypeVar("T", np.ndarray, torch.Tensor)
 
+EARTH_RADIUS = 6.371e6
+
 
 def lat_weight(lat: T) -> T:
     """
@@ -46,3 +48,84 @@ def lat_weight(lat: T) -> T:
     # prevent rounding to a small NEGATIVE number in float32
     weights = lib.clip(weights, 0.0, None) if lib is np else weights.clamp(min=0.0)
     return weights / weights.mean()
+
+
+def _as_numpy(values: np.ndarray | torch.Tensor) -> np.ndarray:
+    if isinstance(values, torch.Tensor):
+        return values.detach().cpu().numpy()
+    return np.asarray(values)
+
+
+def _like(
+    reference: np.ndarray | torch.Tensor, values: np.ndarray
+) -> np.ndarray | torch.Tensor:
+    if isinstance(reference, torch.Tensor):
+        return torch.as_tensor(values, device=reference.device, dtype=torch.float64)
+    return values
+
+
+def _lat_edges(lat: np.ndarray) -> np.ndarray:
+    if lat.size < 2:
+        raise ValueError("lat must contain at least two points")
+    delta = np.diff(lat)
+    if not (np.all(delta > 0) or np.all(delta < 0)):
+        raise ValueError("lat must be strictly monotonic")
+    edges: np.ndarray = np.empty(lat.size + 1, dtype=np.float64)
+    edges[1:-1] = 0.5 * (lat[:-1] + lat[1:])
+    edges[0] = lat[0] - (edges[1] - lat[0])
+    edges[-1] = lat[-1] + (lat[-1] - edges[-2])
+    return np.clip(edges, -90.0, 90.0)
+
+
+def _lon_widths(lon: np.ndarray) -> np.ndarray:
+    if lon.size < 2:
+        raise ValueError("lon must contain at least two points")
+    delta = np.diff(lon)
+    if not np.all(delta > 0):
+        raise ValueError("lon must be strictly increasing in degrees")
+    typical = float(np.median(delta))
+    closing = (lon[0] + 360.0) - lon[-1]
+    if typical > 0.0 and abs(closing - typical) <= 0.25 * typical + 1e-6:
+        return np.concatenate([delta, [closing]])
+    edges: np.ndarray = np.empty(lon.size + 1, dtype=np.float64)
+    edges[1:-1] = 0.5 * (lon[:-1] + lon[1:])
+    edges[0] = lon[0] - (edges[1] - lon[0])
+    edges[-1] = lon[-1] + (lon[-1] - edges[-2])
+    return np.diff(edges)
+
+
+def cell_area(
+    lat: T,
+    lon: T,
+    radius: float = EARTH_RADIUS,
+) -> T:
+    """Surface area of each cell on a rectilinear latitude-longitude grid.
+
+    Cell edges are the midpoints between coordinates. Latitude edges are
+    clipped to ±90°, so a row centered on a pole does not extend past it.
+    A longitude axis that closes a full circle (the gap from the last point
+    back to the first matches the grid spacing) is treated as periodic.
+
+    Parameters
+    ----------
+    lat : np.ndarray | torch.Tensor
+        Latitude in degrees, shape ``(nlat,)``. Strictly monotonic.
+    lon : np.ndarray | torch.Tensor
+        Longitude in degrees, shape ``(nlon,)``. Strictly increasing.
+    radius : float, optional
+        Sphere radius in metres, by default Earth's mean radius.
+
+    Returns
+    -------
+    np.ndarray | torch.Tensor
+        Cell area in square metres, shape ``(nlat, nlon)``, float64.
+    """
+    lat_np = np.asarray(_as_numpy(lat), dtype=np.float64)
+    lon_np = np.asarray(_as_numpy(lon), dtype=np.float64)
+    if lat_np.ndim != 1 or lon_np.ndim != 1:
+        raise ValueError("lat and lon must be one-dimensional")
+    edges = _lat_edges(lat_np)
+    height = np.abs(np.sin(np.deg2rad(edges[1:])) - np.sin(np.deg2rad(edges[:-1])))
+    width = np.deg2rad(_lon_widths(lon_np))
+    area = (radius**2) * height[:, None] * width[None, :]
+    return _like(lat, area)  # type: ignore[return-value]

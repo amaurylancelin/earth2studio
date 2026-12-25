@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added physical-consistency statistics: area-weighted `spatial_mean` and
+  `cell_area`, `pressure_integral`, spherical `spherical_spectrum`, geostrophic
+  and hydrostatic `balance_rmse`, column `hydrostatic_column`, `zonal_wind_max`,
+  `ensemble_error`, and `paired_difference`. See PhysMetrics.Weather
+  (https://arxiv.org/abs/2606.10642) and HADRIAN
+  (https://arxiv.org/abs/2611.38793).
 - Added standalone `DLESyMAtmos` and `DLESyMOcean` components (plus
   `DLESyMv0_ISCCP_ERA5Atmos`/`Ocean`) that run under `CoupledRunner`; the DLESyM
   example now runs under `Pipeline`.

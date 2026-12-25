@@ -12,18 +12,26 @@ output: generated/statistics
 
 {% autosummary %}
 earth2studio.statistics.acc
+earth2studio.statistics.balance_rmse
 earth2studio.statistics.brier_score
 earth2studio.statistics.crps
 earth2studio.statistics.energy_score
+earth2studio.statistics.ensemble_error
 earth2studio.statistics.fss
+earth2studio.statistics.hydrostatic_column
 earth2studio.statistics.log_spectral_distance
 earth2studio.statistics.mae
 earth2studio.statistics.mean
+earth2studio.statistics.paired_difference
+earth2studio.statistics.pressure_integral
 earth2studio.statistics.rank_histogram
 earth2studio.statistics.rmse
+earth2studio.statistics.spatial_mean
+earth2studio.statistics.spherical_spectrum
 earth2studio.statistics.spread_skill_ratio
 earth2studio.statistics.std
 earth2studio.statistics.variance
+earth2studio.statistics.zonal_wind_max
 {% endautosummary %}
 
 ## Utilities
@@ -35,5 +43,6 @@ output: generated/statistics/weights
 -->
 
 {% autosummary %}
+earth2studio.statistics.weights.cell_area
 earth2studio.statistics.weights.lat_weight
 {% endautosummary %}
